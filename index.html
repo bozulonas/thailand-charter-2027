@@ -18,7 +18,7 @@
   .tabs{display:flex;gap:6px;padding:8px 16px}
   .tabs button{flex:1;padding:7px 4px;border:1px solid #c9d1da;background:#fff;border-radius:6px;font-size:13px;cursor:pointer}
   .tabs button.on{color:#fff;border-color:transparent}
-  .tabs button.on[data-r=A]{background:#d9480f}.tabs button.on[data-r=B]{background:#1971c2}.tabs button.on[data-r=both]{background:#495057}
+  .tabs button.on[data-r=A]{background:#d9480f}.tabs button.on[data-r=B]{background:#1971c2}.tabs button.on[data-r=C]{background:#9c36b5}.tabs button.on[data-r=both]{background:#495057}
   .summary{margin:4px 16px 8px;font-size:13px;line-height:1.45}
   .day{margin:0 10px 6px;padding:8px 10px;border-radius:8px;border:1px solid #e3e7ec;background:#fff;cursor:pointer}
   .day:hover{border-color:#9aa5b1}
@@ -78,9 +78,10 @@
       <div class="sub">Lola 2 from Phuket Yacht Haven · Fri Mar 19 – Fri Mar 26, 2027 · daylight sailing only</div>
     </header>
     <div class="tabs">
-      <button data-r="A">A: with Phi Phi</button>
+      <button data-r="A">A: Phi Phi</button>
       <button data-r="B">B: no Phi Phi</button>
-      <button data-r="both">Both</button>
+      <button data-r="C">3: Bo's markups</button>
+      <button data-r="both">All</button>
     </div>
     <div class="summary" id="summary"></div>
     <div id="days"></div>
@@ -103,15 +104,22 @@ const P = {
   ch1:     [8.1463, 98.3562],  // down the channel
   ch2:     [8.1225, 98.3948],  // round the peninsula tip
   ch3:     [8.1395, 98.4480],
-  phanak:  [8.1840, 98.4950],  // Koh Phanak (OSM 8.1837, 98.4898)
+  phanak:  [8.1840, 98.4950],  // Koh Phanak (OSM 8.1837, 98.4898; Moorings #2 NW: 08°11.45N 98°29.10E)
   hongP:   [8.2253, 98.5016],  // Koh Hong (Phang Nga), anchorage A (Pilot 08°13.518N 98°30.098E)
   ynN:     [8.2050, 98.6300],  // north of Koh Yao Noi
   roi:     [8.1990, 98.6130],  // Koh Roi (OSM 8.1934, 98.6129)
+  kudu:    [8.1983, 98.6333],  // Koh Kudu Yai (Moorings #11: 08°11.90N 98°38.00E)
   yaoNoiN: [8.1726, 98.6360],  // Ao Muang, Paradise Koh Yao (Pilot 08°10.357N 98°38.158E)
+  sixSenses:[8.1158, 98.6283], // Long Beach / Six Senses (Moorings #13: 08°06.95N 98°37.70E)
   yaoNoiE: [8.1250, 98.6600],
+  pakBia:  [8.1167, 98.6725],  // Koh Pak Bia (Moorings #14: 08°07.00N 98°40.35E)
   hongK:   [8.0780, 98.6840],  // Koh Hong, Krabi (OSM 8.0781, 98.6773)
+  sheraton:[8.0417, 98.7567],  // Sheraton Krabi / Laem Hang Nak (Moorings #17: 08°02.50N 98°45.40E)
   railay:  [8.0106, 98.8349],  // Railay West (Pilot 08°00.637N 98°50.094E)
   poda:    [7.9710, 98.8030],  // Koh Poda (OSM 7.9713, 98.8085)
+  maiPhai: [7.8092, 98.8000],  // Koh Mai Phai / Bamboo Island (Moorings #6: 07°48.55N 98°48.00E)
+  ppN:     [7.8000, 98.7600],  // north tip of Phi Phi Don
+  lanah:   [7.7750, 98.7567],  // Phi Phi Don, Lanah Bay (Moorings #8: 07°46.50N 98°45.40E)
   ppE:     [7.7620, 98.8120],
   longB:   [7.7260, 98.7900],  // off Long Beach, Phi Phi Don (approx.; resort OSM 7.7286, 98.7880)
   ppS:     [7.7120, 98.7680],  // south of Ton Sai bay mouth
@@ -131,22 +139,37 @@ const P = {
 };
 const STOPS = {
   yh:     {name:'Phuket Yacht Haven Marina', kind:'marina', note:'Check-in Fri Mar 19 at 12:00. Boat back Fri Mar 26 by 12:00.'},
-  phanak: {name:'Koh Phanak', kind:'hong', note:'Cave into a hong, about 50 m by kayak. Sea-kayak tours arrive mid-morning. Moorings guide lists it as an alternative anchorage to Koh Hong.'},
+  phanak: {name:'Koh Phanak (NW #2)', kind:'hong', note:'Bo\'s markup: "Must go x4" (starred). Dark 50 m tunnel into a spectacular hong at 1.5–2.0 m tide — bring a good torch (bat colony, no outboard; may swim last 5 m). Another hong just north (<2 m tide) plus two at the NE end.',
+    anch:'Good (Moorings guide). NW anchorage (#2) in 5 m, good holding. Busy with sea-kayak tours by day, quiet overnight.',
+    alt:'Koh Phanak SW (#1), ~1 nm south: 4 m mud, good shelter in stronger NE winds, quieter (no hongs). Avoid NE (#3) overnight (fishermen\'s nets).',
+    dinner:'None: national park. Dinner aboard.'},
   hongP:  {name:'Koh Hong (Phang Nga)', kind:'night', note:'The largest hong in Phang Nga Bay. Paddle it after breakfast, before the tours (kayak only; dinghies are banned from the main cave). Ao Phang Nga National Park fee: about 300 THB per adult and 150 THB per child, with a receipt valid for several days (2022 listing and a January 2025 sailing blog). The older guides say 400 THB (Pilot) and 200 THB (Helm). The Pilot puts it 16 nm from Yacht Haven.',
     anch:'Good (sourced). Between Koh Hong and the shallows west of Koh Na Khae, about 12 m on mud, "good holding", "suitable for both seasons" (Pilot). No moorings; rangers have put a buoyed rope round the island. Very busy with tours by day, quiet at night. Strong currents in the channels at spring tides.',
     alt:'Koh Hong anchorage B, about 0.4 nm south outside the small cave: 4–5 m on mud (Pilot; holding not stated). Koh Phanak, about 2.5 nm south (Moorings guide; quality not stated).',
     dinner:'None: it\'s a national park. Dinner aboard. The nearest restaurants are on Koh Yao Noi, about 8 nm away.'},
-  roi:    {name:'Koh Roi', kind:'blue', note:'Small island off northern Koh Yao Noi. Anchor on the southwest side, with an islet to the west giving extra protection (Moorings guide). A Route B swim stop.'},
-  yaoNoiN:{name:'Koh Yao Noi (Ao Muang, Paradise Koh Yao)', kind:'night', note:'Sandy bay in front of Paradise Koh Yao resort.',
-    anch:'Fair, partly sourced. 10–12 m on mud, about 100 m southwest of a small rocky outcrop. "Reasonably well sheltered, especially in the southwest season" (Pilot). Shelter in the northeast season (our trip) is not stated.',
-    alt:'Koh Yao Noi NW Bay, about 1 nm northwest: 4–5 m on mud, "good holding", sheltered in both seasons, but the bay dries far out at low tide (Pilot). Koh Yao Island Resort bay, about 3.5 nm south on the east coast: 8–10 m on mud, light conditions only (Pilot).',
-    dinner:'Paradise Koh Yao resort restaurant, about 0.1 nm by dinghy to the floating dinghy jetty (marked channel, all-tide access). The Pilot says it was open to yachts "at the time of writing", so call ahead.'},
-  hongK:  {name:'Koh Hong (Krabi)', kind:'hong', note:'Lagoon inside the island plus a beach. Clearer water. Busy 10:00–15:00. Some national-park moorings at the north anchorage, in 15–20 m (Pilot).'},
-  railay: {name:'Railay West', kind:'night', note:'Limestone cliffs and plenty of restaurants. The liveliest night on either route.',
+  roi:    {name:'Koh Roi', kind:'blue', note:'Small island off northern Koh Yao Noi. Bo\'s markup: "Hong + Beach" — pretty hong accessible from the NW beach on foot at low tide, dinghy at mid tide. Anchor SW side in 10–12 m (Moorings guide).'},
+  kudu:   {name:'Koh Kudu Yai', kind:'night', note:'Bo\'s markup: "Must do! Bats Dusk". Two great hongs accessible by dinghy; east-coast hong hosts giant fruit bats rising at dusk, plus monkeys, hornbills, kingfishers and monitor lizards.',
+    anch:'Good (Moorings guide #11). Anchor in the channel between the two islands in 5–8 m. Suitable in both seasons (can funnel wind if strong).',
+    alt:'Koh Roi (#10), ~1.5 nm west: 10–12 m, great NE anchorage. Koh Yao Noi NW Bay, ~1.5 nm southwest: 4–5 m mud, sheltered both seasons.',
+    dinner:'None on Kudu Yai. Eat lunch or early dinner at Paradise Koh Yao (~1.5 nm south) before hopping over for dusk bats, or dinner aboard.'},
+  yaoNoiN:{name:'Koh Yao Noi (Ao Muang, Paradise Koh Yao)', kind:'night', note:'Sandy bay in front of Paradise Koh Yao resort. Bo\'s markup: "Restaurant + Pool — NOT overnight in NE season" (watch 500 m rocky reef along the beach).',
+    anch:'Caution in NE season: Moorings guide (#12) explicitly warns "not suitable overnight in the NE season" and notes a dangerous rocky reef extending up to 500 m. Anchor in ≥10 m for daytime lunch/pool; move to Koh Kudu Yai (~1.5 nm N) overnight.',
+    alt:'Koh Kudu Yai (#11), ~1.5 nm north: 5–8 m, both seasons. Koh Yao Noi NW Bay, ~1 nm northwest: 4–5 m mud, "good holding", sheltered in both seasons (dries far out at low tide).',
+    dinner:'Paradise Koh Yao resort restaurant + swimming pool, ~0.1 nm by dinghy to the marked wooden/floating jetty (all-tide channel). Call ahead.'},
+  sixSenses:{name:'Six Senses / Long Beach (Koh Yao Noi)', kind:'skip', note:'Bo\'s markup (#13): "Spa + Restaurant, book ahead" (Six Senses spa/lunch packages). Not suitable overnight in NE season.'},
+  pakBia: {name:'Koh Pak Bia', kind:'blue', note:'Bo\'s markup (#14): "Snorkeling + Sandy spit (low tide)". Good NE-season lunch or overnight stop in 10–12 m sand; good snorkeling in the north bay (tall coral outcrops — dinghy only). No restaurants.'},
+  hongK:  {name:'Koh Hong (Krabi)', kind:'hong', note:'Bo\'s markup (#16): "Big hong + snorkeling". Lagoon 200 m across, enter by dinghy on tides >2 m. North anchorage not suitable overnight in NE season; SE bay calm conditions only. Busy 10:00–15:00. No restaurants.'},
+  sheraton:{name:'Sheraton Krabi (Laem Hang Nak)', kind:'blue', note:'Bo\'s markup (#17): "Sheraton, Snorkeling, Restaurants". Great NE-season stop in 6–7 m; resort and independent Thai restaurants ashore, King\'s summer palace on the hill, good snorkeling at Koh Daeng & Koh Samet (watch reef N of Koh Daeng).'},
+  railay: {name:'Railay West', kind:'night', note:'Bo\'s markup (#2): "Spectacular" + beautiful Phra Nang Beach (East Railay "not as pretty"). Limestone cliffs and plenty of restaurants.',
     anch:'Good in our season, partly sourced. Centre of the bay, 4–5 m on sand. Watch the reef at the southern end (Pilot). No moorings and no dinghy dock (Moorings guide). Bumpy from longtails by day, quieter at night. It faces west, so it should be out of the northeast wind, but the Pilot doesn\'t state its seasonal shelter.',
     alt:'Phra Nang Beach, about 0.5 nm south: 5–6 m on sand, northeast monsoon only, room for 3–4 boats (Pilot). Ao Nang, about 1.5 nm north: "a secure haven in the northeast monsoon", anchor in 4–5 m well offshore (Pilot). East Railay, about 2 nm round the headland: shelter from westerly wind and swell, but supply boats and longtails (Pilot).',
     dinner:'Restaurants line Railay West beach, about 0.1–0.2 nm by dinghy (beach landing). More on Railay\'s walking street and East Railay, a 5–10 minute walk.'},
-  poda:   {name:'Koh Poda / Tup / Chicken', kind:'blue', note:'Sandbar at low tide, snorkelling, turquoise water. Quiet after about 17:00.'},
+  poda:   {name:'Koh Poda / Tup / Chicken', kind:'blue', note:'Bo\'s markup (#3–5): "MUST DO / SAND BAR / SNORKEL". Sandbar at low tide, great snorkeling. Tiny quiet NE-season bay west of Chicken Head fits 1–2 yachts ("hard to get").'},
+  maiPhai:{name:'Koh Mai Phai (Bamboo Island)', kind:'blue', note:'Bo\'s markup (#6): "Snorkeling, Restaurant, NOT overnight". Anchor SE in ≥10 m sand off the reef (watch strong currents while snorkeling). Daytime-only restaurant & ranger station.'},
+  lanah:  {name:'Phi Phi Don, Lanah Bay (#8)', kind:'night', note:'Bo\'s markup (★ starred, ⚓ :) ): "Spa / Beach / Coral". NE-season anchorage — walk across the island to Zeavola Resort & NE Beach (#7, no anchoring in NE) for dinner and luxury spa.',
+    anch:'Good in NE season (Moorings guide #8). Suitable in the northeast season only; anchor well offshore in 12–15 m.',
+    alt:'Small bay around the headland to the south (daytime only, 1–2 yachts, nice beach & coral, no restaurants). Ton Sai Bay (#10), ~5 nm south: secure both seasons.',
+    dinner:'Take dinghy to the small pier and walk across to Zeavola Resort (two great restaurants + spa) and other NE Beach (#7) resorts & local restaurants.'},
   longB:  {name:'Phi Phi Don, Long Beach', kind:'blue', note:'Quieter south-facing beach across from Phi Phi Lae. An afternoon swim stop on the way to Ton Sai. Paradise Pearl has a beach restaurant (non-guest access not confirmed). Anchorage quality is unknown, so treat it as a daytime stop.'},
   tonSai: {name:'Phi Phi Don, Ton Sai Bay', kind:'night', note:'The main bay and village of Phi Phi Don. Lively in the evening.',
     anch:'Good (sourced). Head of the bay on the west side, 10–12 m on sand, close to the fringing reef. "Ton Sai Bay is secure in both seasons" (Pilot). Busy: the many dive moorings are all private (don\'t pick one up), swinging room can be hard to find, ferries use the east-side jetty, and there are unlit longtails at night (Pilot). Arrive by mid-afternoon to get a spot.',
@@ -192,7 +215,18 @@ const ROUTES = {
     {d:'Thu 25', t:'Easy day: Naka Yai beach, or hop to Koh Rang Yai', path:['naka','rang','naka'], start:'10:00', stops:{rang:150}, tags:['blue','spare'], dinner:'Naka Yai again', opt:true},
     {d:'Fri 26', t:'Koh Naka Yai → Yacht Haven by 12:00', path:['naka','ch2','ch1','yh'], start:'09:15', stops:{}, why:'The boat must be back by 12:00, so leave by about 09:15.', tags:[], dinner:'—'},
   ]},
+  C: {name:"Route 3: Bo's markups", color:'#9c36b5', days:[
+    {d:'Fri 19 (pm)', t:'Yacht Haven → Koh Phanak NW ("Must go x4")', path:['yh','ch1','ch2','ch3','phanak'], start:'14:00', stops:{}, why:'Check-in at 12:00 plus briefing, leave ~14:00. Quiet overnight at Koh Phanak NW (#2); bring torches for the 50 m cave hong (1.5–2.0 m tide).', tags:['hong'], dinner:'Aboard (national park)'},
+    {d:'Sat 20', t:'Koh Hong (PNG) → Koh Roi → Paradise (lunch/pool) → Koh Kudu Yai (bats at dusk)', path:['phanak','hongP','roi','ynN','yaoNoiN','kudu'], start:'09:30', stops:{hongP:90,roi:45,yaoNoiN:90}, why:'Paddle Koh Hong at high tide, stop at Paradise Koh Yao for lunch & pool (NOT overnight in NE), then hop 1.5 nm north to Koh Kudu Yai for dusk fruit bats.', tags:['hong'], dinner:'Early dinner at Paradise or aboard'},
+    {d:'Sun 21', t:'Koh Kudu Yai → Koh Pak Bia → Koh Hong (Krabi) → past Sheraton Krabi → Railay West', path:['kudu','yaoNoiE','pakBia','hongK','sheraton','railay'], start:'10:00', stops:{pakBia:60,hongK:90}, why:'Hits Pak Bia sand spit/snorkel and Koh Hong Krabi lagoon (>2 m tide). Sheraton Krabi (#17) is right on the leg as an optional snorkel/dinner stop.', tags:['hong','blue'], dinner:'Railay West beach restaurants'},
+    {d:'Mon 22', t:'Railay → Poda / Tup / Chicken ("MUST DO") → Bamboo Island → Phi Phi Lanah Bay (★)', path:['railay','poda','maiPhai','ppN','lanah'], start:'10:00', stops:{poda:90,maiPhai:75}, why:'Sandbar & snorkel at Chicken/Poda, daytime snorkel & lunch at Bamboo Island (#6), then overnight at starred Lanah Bay (#8) in NE shelter.', tags:['blue'], dinner:'Walk across to Zeavola / NE Beach (#7)'},
+    {d:'Tue 23', t:'Phi Phi day: Pileh lagoon & Koh Bida Nok snorkel → Ton Sai Bay', path:['lanah','ppW','ppS','pileh','bida','ppS','tonSai'], start:'10:00', stops:{pileh:60,bida:90}, why:'Spare weather day. Overnight at Ton Sai for a lively village evening, or return to Lanah Bay (+3 nm) for another quiet night.', tags:['blue','spare'], dinner:'Ton Sai village (or back to Lanah)', opt:true},
+    {d:'Wed 24', t:'Long day: Ton Sai → round Yao Yai south tip → Loh Jark Bay', path:['tonSai','ppS','ppW','yySouth','yySW','yyLJ'], start:'10:00', stops:{}, tags:['blue','long'], dinner:'Loh Jark pier restaurants'},
+    {d:'Thu 25', t:'Koh Yao Yai → Koh Khai Nok → Koh Naka Yai', path:['yyLJ','khai','naka'], start:'10:00', stops:{khai:90}, tags:['blue'], dinner:'Naka Yai beach restaurants'},
+    {d:'Fri 26', t:'Koh Naka Yai → Yacht Haven by 12:00', path:['naka','ch2','ch1','yh'], start:'09:15', stops:{}, why:'Boat back by 12:00, so leave by about 09:15.', tags:[], dinner:'—'},
+  ]},
 };
+const RKEYS=['A','B','C'];
 const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
 const hhmm=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`;
 const dur=m=>{m=Math.round(m/5)*5;const h=Math.floor(m/60),mm=m%60;return h?`${h} h${mm?` ${mm} min`:''}`:`${mm} min`;};
@@ -226,19 +260,19 @@ for(const [k,s] of Object.entries(STOPS)){
   m.bindPopup(`<b>${s.name}</b><br>${s.note}`);m.bindTooltip(s.name,{direction:'top',offset:[0,-6]});
   m.addTo(stopLayer);STOPS[k].marker=m;
 }
-const routeLayers={A:L.layerGroup(),B:L.layerGroup()};
-const legLines={A:[],B:[]};
-for(const r of ['A','B']){
+const routeLayers={A:L.layerGroup(),B:L.layerGroup(),C:L.layerGroup()};
+const legLines={A:[],B:[],C:[]};
+for(const r of RKEYS){
   ROUTES[r].days.forEach((day,i)=>{
     const ll=day.path.map(k=>P[k]);
     const nm=pathNm(day.path);day.nm=nm;day.sch=schedule(day);
-    const line=L.polyline(ll,{color:ROUTES[r].color,weight:4,opacity:.85,dashArray:day.opt?'8 8':null,offset:r==='B'?3:0});
+    const line=L.polyline(ll,{color:ROUTES[r].color,weight:4,opacity:.85,dashArray:day.opt?'8 8':null,offset:r==='B'?3:r==='C'?-3:0});
     line.bindPopup(`<b>${ROUTES[r].name}</b><br><b>Day ${i+1} · ${day.d}:</b> ${day.t}<br>~${day.sch.nm.toFixed(0)} nm · underway ~${dur(day.sch.under)} at ${SPEED} kn<br>${day.sch.items.map(x=>x.end?`${hhmm(x.t)}–${hhmm(x.end)} ${x.txt}`:`${hhmm(x.t)} ${x.txt}`).join('<br>')}<br>Dinner: ${day.dinner}`,{maxWidth:320});
     line.on('mouseover',()=>line.setStyle({weight:7}));line.on('mouseout',()=>line.setStyle({weight:4}));
     line.addTo(routeLayers[r]);legLines[r].push(line);
     // "Day N" pill at the middle of the leg
     const mid=midPoint(day.path);
-    L.marker(mid,{interactive:false,icon:L.divIcon({className:'dl',html:`<span class="dlp" style="background:${ROUTES[r].color}">Day ${i+1}</span>`,iconSize:null,iconAnchor:r==='A'?[52,8]:[-6,8]})}).addTo(routeLayers[r]);
+    L.marker(mid,{interactive:false,icon:L.divIcon({className:'dl',html:`<span class="dlp" style="background:${ROUTES[r].color}">Day ${i+1}</span>`,iconSize:null,iconAnchor:r==='A'?[52,8]:r==='B'?[-6,8]:[22,-10]})}).addTo(routeLayers[r]);
     day.end=day.path[day.path.length-1];
     day.night=(i<ROUTES[r].days.length-1)?i+1:null;
   });
@@ -253,11 +287,12 @@ function drawNights(show){
   for(const r of show) ROUTES[r].days.forEach(day=>{ if(day.night){(groups[day.end]=groups[day.end]||{})[r]=(groups[day.end][r]||[]).concat([day]);} });
   for(const [k,g] of Object.entries(groups)){
     const badges=[],parts=[];
-    const same=show.length===2&&g.A&&g.B&&g.A.map(d=>d.night).join()===g.B.map(d=>d.night).join();
-    for(const r of show){ if(!g[r]) continue; g[r].forEach(d=>badges.push(`<span class="nb" style="background:${ROUTES[r].color}">${d.night}</span>`)); }
+    const present=show.filter(r=>g[r]);
+    const same=present.length===show.length&&present.every(r=>g[r].map(d=>d.night).join()===g[present[0]].map(d=>d.night).join());
+    for(const r of present){ g[r].forEach(d=>badges.push(`<span class="nb" style="background:${ROUTES[r].color}">${d.night}</span>`)); }
     const fmt=ds=>(ds.length>1?`Nights ${ds[0].night}–${ds[ds.length-1].night}`:`Night ${ds[0].night}`)+' · '+ds.map(shortDay).join(', ');
-    if(same||show.length===1){parts.push(fmt(g[show.find(r=>g[r])]));}
-    else for(const r of show){ if(g[r]) parts.push(`<span style="color:${ROUTES[r].color};font-weight:bold">${r}:</span> ${fmt(g[r])}`); }
+    if(same||show.length===1){parts.push(fmt(g[present[0]]));}
+    else for(const r of present){ parts.push(`<span style="color:${ROUTES[r].color};font-weight:bold">${r==='C'?'3':r}:</span> ${fmt(g[r])}`); }
     const html=`<div class="nl">${badges.join('')}<div class="np"><b>${STOPS[k].name}</b><br>${parts.join('<br>')}</div></div>`;
     const m=L.marker(P[k],{icon:L.divIcon({className:'nlwrap',html,iconSize:null,iconAnchor:[11,11]}),zIndexOffset:1000});
     const st=STOPS[k];m.bindPopup(`<div class="pp"><b>${st.name}</b><p>${st.note}</p><p><b>Anchorage:</b> ${st.anch}</p><p><b>Backup anchorages:</b> ${st.alt}</p><p><b>Dinner:</b> ${st.dinner}</p></div>`,{maxWidth:360});m.addTo(nightLayer);
@@ -267,14 +302,16 @@ function drawNights(show){
 }
 
 function render(sel){
+  if(sel==='3') sel='C';
+  if(sel==='all') sel='both';
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.r===sel));
-  for(const r of ['A','B']){ (sel===r||sel==='both')?routeLayers[r].addTo(map):map.removeLayer(routeLayers[r]); }
+  for(const r of RKEYS){ (sel===r||sel==='both')?routeLayers[r].addTo(map):map.removeLayer(routeLayers[r]); }
   const list=document.getElementById('days');list.innerHTML='';
-  const sums=['A','B'].map(r=>{const t=ROUTES[r].days.reduce((s,d)=>s+d.nm,0);const mx=Math.max(...ROUTES[r].days.map(d=>d.nm));return {r,t,mx};});
+  const sums=RKEYS.map(r=>{const t=ROUTES[r].days.reduce((s,d)=>s+d.nm,0);const mx=Math.max(...ROUTES[r].days.map(d=>d.nm));return {r,t,mx};});
   const S=document.getElementById('summary');
   S.innerHTML=sums.filter(s=>sel==='both'||s.r===sel).map(s=>{const u=ROUTES[s.r].days.reduce((a,d)=>a+d.sch.under,0);return `<b style="color:${ROUTES[s.r].color}">${ROUTES[s.r].name}</b>: ~${(s.t*FACTOR).toFixed(0)} nm, ~${dur(u)} underway in total at ${SPEED} kn, longest day ~${(s.mx*FACTOR).toFixed(0)} nm`;}).join('<br>')
     + '<br><span class="sub">BVI 2024 for comparison: ~73 nm over 8 nights, ~9 nm per sailing day.</span>';
-  const show=sel==='both'?['A','B']:[sel];
+  const show=sel==='both'?RKEYS:[sel];
   for(const r of show){
     if(sel==='both'){const h=document.createElement('div');h.className='summary';h.innerHTML=`<b style="color:${ROUTES[r].color}">${ROUTES[r].name}</b>`;list.appendChild(h);}
     ROUTES[r].days.forEach((day,i)=>{
@@ -292,11 +329,11 @@ function render(sel){
         <div class="m">Dinner: ${day.dinner}</div><div class="ov">${ov}</div>${det}${tags}`;
       el.querySelectorAll('details').forEach(d=>d.addEventListener('click',e=>e.stopPropagation()));
       el.onclick=()=>{document.querySelectorAll('.day').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
-        ['A','B'].forEach(q=>legLines[q].forEach(x=>x.setStyle({weight:4,opacity:.35})));const l=legLines[r][i];l.setStyle({weight:7,opacity:1});l.bringToFront();if(!map.hasLayer(routeLayers[r]))routeLayers[r].addTo(map);map.fitBounds(l.getBounds(),{padding:[60,60],maxZoom:12});l.openPopup(l.getBounds().getCenter());};
+        RKEYS.forEach(q=>legLines[q].forEach(x=>x.setStyle({weight:4,opacity:.35})));const l=legLines[r][i];l.setStyle({weight:7,opacity:1});l.bringToFront();if(!map.hasLayer(routeLayers[r]))routeLayers[r].addTo(map);map.fitBounds(l.getBounds(),{padding:[60,60],maxZoom:12});l.openPopup(l.getBounds().getCenter());};
       list.appendChild(el);
     });
   }
-  ['A','B'].forEach(q=>legLines[q].forEach(x=>x.setStyle({weight:4,opacity:.85})));
+  RKEYS.forEach(q=>legLines[q].forEach(x=>x.setStyle({weight:4,opacity:.85})));
   drawNights(show);
   const b=L.latLngBounds([]);show.forEach(r=>legLines[r].forEach(l=>b.extend(l.getBounds())));map.fitBounds(b,{padding:[30,30]});
 }
