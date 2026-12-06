@@ -91,6 +91,7 @@
       <span class="dot" style="background:#1c7ed6"></span>Blue water / snorkel / beach<br>
       <span class="nb" style="background:#d9480f;width:16px;height:16px;font-size:10px;border-width:1px">1</span> Numbered badge = night number, in the route's colour<br>
       <span class="dlp" style="background:#495057">Day 3</span> Label on each day's leg<br>
+      <span class="dot" style="background:#f59f00;border-color:#212529"></span>Proposed stop (not locked in)<br>
       <span class="dot" style="background:#868e96"></span>Skipped or optional<br>
       Dashed line = optional or spare-day leg
     </div>
@@ -136,6 +137,14 @@ const P = {
   rang:    [7.9560, 98.4520],  // Koh Rang Yai (OSM 7.9561, 98.4467)
   panyi:   [8.3340, 98.5050],
   jb:      [8.2740, 98.5010],
+  // Proposed stops from regional cruising guides (amber markers — not locked in)
+  laoLading:[8.0970, 98.6740], // Koh Lao Lading ("Paradise Island")
+  laemHad: [8.0750, 98.6130],  // Laem Had Sandbar, Koh Yao Yai NE
+  lohParet:[7.9715, 98.5790],  // Loh Paret Bay / Santhiya Resort, Koh Yao Yai W
+  nakaNW:  [8.0550, 98.4500],  // Koh Naka Yai NW / Naka Island Resort (Moorings #2: 08°03.30N 98°27.00E)
+  kohJum:  [7.7860, 98.9680],  // Koh Jum / Koh Pu west coast
+  maithon: [7.7570, 98.4810],  // Koh Maithon (Maiton Island)
+  kohMuk:  [7.3670, 99.2850],  // Koh Muk — Emerald Cave (Tham Morakot)
 };
 const STOPS = {
   yh:     {name:'Phuket Yacht Haven Marina', kind:'marina', note:'Check-in Fri Mar 19 at 12:00. Boat back Fri Mar 26 by 12:00.'},
@@ -189,6 +198,13 @@ const STOPS = {
   rang:   {name:'Koh Rang Yai', kind:'blue', note:'Long beach with a beach club. Its restaurant is open in the daytime only (Moorings guide). Route B spare-day hop.'},
   panyi:  {name:'Koh Panyi', kind:'skip', note:'Stilt fishing village with seafood restaurants. Optional lunch on the Route A long version (touristy at midday).'},
   jb:     {name:'James Bond Island (Khao Phing Kan)', kind:'skip', note:'Skipped on both routes: a crowded tourist stop.'},
+  laoLading:{name:'PROPOSAL · Koh Lao Lading ("Paradise Island")', kind:'proposal', note:'<b>Proposed Day 3 add (zero detour, right beside Pak Bia).</b> Tiny pocket beach walled in by vertical limestone cliffs with coral reef snorkeling right off the sand. Best before 10:00 or after 15:00 to dodge Krabi longtails. Day stop only.'},
+  laemHad: {name:'PROPOSAL · Laem Had Sandbar (Koh Yao Yai NE)', kind:'proposal', note:'<b>Proposed Day 3 or Day 6 stop (zero detour).</b> One of Thailand\'s most photogenic curved white sandbars at low tide, tucked in sheltered NE-monsoon water — awesome beach-combing for the kids. Watch shallow drying flats off the spit.'},
+  lohParet:{name:'PROPOSAL · Loh Paret Bay / Santhiya (Night 6 upgrade)', kind:'proposal', note:'<b>Proposed Night 6 upgrade (+3 nm N of Loh Jark).</b> Southeast Asia Pilot rates it "great holding" in 4–7 m in the NE monsoon. Upscale Santhiya Resort & Spa welcomes yachts for dinner/spa (plus Together & Blue Tamarind ashore). Anchor at south end at night to avoid shore karaoke.'},
+  nakaNW:  {name:'PROPOSAL · Koh Naka Yai NW / Naka Island Resort (Night 7 fix)', kind:'proposal', note:'<b>Proposed Night 7 NE-season fix (Moorings guide p. 4).</b> Moorings warns Naka Yai East is "not suitable overnight in the NE season", whereas this NW bay in ≥6 m IS protected in NE winds and sits off the Naka Island Luxury Collection Resort (call ahead for dinner).'},
+  kohJum:  {name:'PROPOSAL · Koh Jum / Koh Pu West Coast', kind:'proposal', note:'<b>Proposed quiet blue-water alternative (~10 nm S of Railay / ~11 nm E of Phi Phi).</b> Glassy, flat lee-side beaches in the NE monsoon with laid-back beach restaurants and almost zero tour-boat crowds. Great peaceful swap for busy Ton Sai.'},
+  maithon: {name:'PROPOSAL · Koh Maithon (Dolphins & Reef)', kind:'proposal', note:'<b>Proposed daytime snorkel stop (~10 nm S of Koh Khai).</b> Private island (water-stop only, no shore access) famous for clear coral reefs and a resident pod of dolphins — big hit for the kids on a spare afternoon.'},
+  kohMuk:  {name:'PROPOSAL (Stretch) · Koh Muk — Emerald Cave', kind:'proposal', note:'<b>Ultimate stretch gem (~30 nm S of Phi Phi, Trang).</b> Koh Phanak on steroids: an 80 m pitch-black sea tunnel you swim/kayak through with waterproof torches at low-to-mid tide into a vertical-walled emerald lagoon with a secret white-sand beach inside. Best for a 10+ day or southern-focused trip.'},
 };
 // Planning speed: 6 kn average (light late-March winds, mixed sailing and motoring; the Saona 47 averaged 6.0 kn on ARC crossings).
 // 7.5 kn = motoring on both engines (cruise is about 8 kn).
@@ -252,12 +268,14 @@ const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Wo
 L.control.layers({'Map':osm,'Satellite':sat},null,{position:'topright'}).addTo(map);
 L.control.scale({metric:true,imperial:false,position:'bottomleft'}).addTo(map);
 
-const kindColor={hong:'#2f9e44',blue:'#1c7ed6',night:'#ffffff',marina:'#212529',skip:'#868e96'};
+const kindColor={hong:'#2f9e44',blue:'#1c7ed6',night:'#ffffff',marina:'#212529',skip:'#868e96',proposal:'#f59f00'};
 const stopLayer=L.layerGroup().addTo(map);
 for(const [k,s] of Object.entries(STOPS)){
   if(s.kind==='night'||s.kind==='marina') continue;
-  const m=L.circleMarker(P[k],{radius:s.kind==='marina'?8:7,color:s.kind==='night'?'#212529':'#fff',weight:2,fillColor:kindColor[s.kind],fillOpacity:1});
-  m.bindPopup(`<b>${s.name}</b><br>${s.note}`);m.bindTooltip(s.name,{direction:'top',offset:[0,-6]});
+  const isProp=s.kind==='proposal';
+  const m=L.circleMarker(P[k],{radius:isProp?8:7,color:isProp?'#212529':'#fff',weight:isProp?2.5:2,dashArray:isProp?'4 3':null,fillColor:kindColor[s.kind],fillOpacity:1});
+  const badge=isProp?'<span style="display:inline-block;background:#f59f00;color:#111;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:9px;margin-bottom:4px">PROPOSAL · NOT LOCKED IN</span><br>':'';
+  m.bindPopup(`${badge}<b>${s.name}</b><br>${s.note}`);m.bindTooltip(s.name,{direction:'top',offset:[0,-6]});
   m.addTo(stopLayer);STOPS[k].marker=m;
 }
 const routeLayers={A:L.layerGroup(),B:L.layerGroup(),C:L.layerGroup()};
