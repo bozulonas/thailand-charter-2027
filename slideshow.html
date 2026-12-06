@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Thailand Charter 2027 · Bo's Markup Sights Slideshow</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0b1017;color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden}
+  #wrap{display:flex;flex-direction:column;height:100%}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#111827;border-bottom:1px solid #1f2937;flex:none;gap:8px}
+  header h1{font-size:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbtns{display:flex;gap:8px;align-items:center;flex:none}
+  .btn{background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;text-decoration:none;font-weight:600}
+  .btn:hover,.btn.on{background:#9c36b5;border-color:#9c36b5;color:#fff}
+  #stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#05080d;touch-action:pan-y}
+  #stage img{width:100%;height:100%;object-fit:contain;display:block;transition:opacity .25s ease}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(15,23,42,.68);color:#fff;border:1px solid rgba(255,255,255,.2);width:42px;height:56px;border-radius:10px;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+  .nav:hover{background:rgba(156,54,181,.85)}
+  #prev{left:10px} #next{right:10px}
+  #badge{position:absolute;top:12px;left:12px;background:rgba(156,54,181,.9);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+  #count{position:absolute;top:12px;right:12px;background:rgba(15,23,42,.75);color:#cbd5e1;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+  #caption{background:#111827;border-top:1px solid #1f2937;padding:12px 16px 14px;flex:none}
+  #caption h2{margin:0 0 4px;font-size:17px;color:#fff}
+  #caption p{margin:0 0 6px;font-size:13px;line-height:1.45;color:#cbd5e1}
+  #credit{font-size:11px;color:#94a3b8}
+  #credit a{color:#c084fc;text-decoration:none}
+  #dots{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:#334155;cursor:pointer;border:0;padding:0}
+  .dot.on{background:#c084fc;width:20px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header>
+    <h1>Thailand 2027 · Bo's Markup Sights</h1>
+    <div class="hbtns">
+      <button class="btn" id="play">▶ Auto</button>
+      <a class="btn" href="index.html?route=3" target="_top">🗺 Map</a>
+    </div>
+  </header>
+  <div id="stage">
+    <span id="badge"></span>
+    <span id="count"></span>
+    <img id="photo" alt="">
+    <button class="nav" id="prev" aria-label="Previous">‹</button>
+    <button class="nav" id="next" aria-label="Next">›</button>
+  </div>
+  <div id="caption">
+    <h2 id="title"></h2>
+    <p id="note"></p>
+    <div id="credit"></div>
+    <div id="dots"></div>
+  </div>
+</div>
+<script>
+const SLIDES = [{"day": "Day 1 · Night 1", "title": "Koh Phanak NW (#2)", "note": "Must go x4 · 50 m dark cave hong (1.5–2.0 m tide, bring torches). Quiet overnight.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Phanak_Island%2C_Phuket_%285730730384%29.jpg/1280px-Phanak_Island%2C_Phuket_%285730730384%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Phanak_Island,_Phuket_(5730730384).jpg", "credit": "edwin.11 · CC BY 2.0"}, {"day": "Day 2 · Morning", "title": "Koh Hong, Phang Nga (#4)", "note": "Biggest Hong in Phang Nga Bay — paddle by kayak at high tide before tour boats arrive.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Sea_Kayak_Ko_Hong.jpg/1280px-Sea_Kayak_Ko_Hong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Sea_Kayak_Ko_Hong.jpg", "credit": "Steve Cornish from Marlow, UK · CC BY 2.0"}, {"day": "Optional Detour", "title": "Koh Pan Yi (#7)", "note": "Iconic stilt Muslim fishing village & seafood restaurants beneath a sheer limestone cliff.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/The_mosque_of_the_floating_muslim_village._-_panoramio.jpg/1280px-The_mosque_of_the_floating_muslim_village._-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:The_mosque_of_the_floating_muslim_village._-_panoramio.jpg", "credit": "Jaakko H. · CC BY-SA 3.0"}, {"day": "Day 2 · Swim Stop", "title": "Koh Roi (#10)", "note": "Hong + Beach — secluded turquoise cove with a pretty hong accessible on foot at low tide.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Emerald_lagoon_in_Phang_Nga_Bay%2C_Thailand.jpg/1280px-Emerald_lagoon_in_Phang_Nga_Bay%2C_Thailand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Emerald_lagoon_in_Phang_Nga_Bay,_Thailand.jpg", "credit": "Vyacheslav Argenberg · CC BY 4.0"}, {"day": "Day 2 · Night 2 ★", "title": "Koh Kudu Yai (#11)", "note": "Must do! Bats Dusk — twin karst islands with two hongs and giant fruit bats rising at dusk.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Koh_Yao_Noi%2C_Limestone_formations_in_Phang_Nga_Bay%2C_Thailand.jpg/1280px-Koh_Yao_Noi%2C_Limestone_formations_in_Phang_Nga_Bay%2C_Thailand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Koh_Yao_Noi,_Limestone_formations_in_Phang_Nga_Bay,_Thailand.jpg", "credit": "Vyacheslav Argenberg · CC BY 4.0"}, {"day": "Day 2 · Lunch & Pool", "title": "Koh Yao Noi — Paradise Resort (#12)", "note": "Restaurant + Pool looking straight at Phang Nga karsts (daytime only — NOT overnight in NE).", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Koh_Yao_Noi%2C_Palm_on_the_beach%2C_Phang_Nga_Bay%2C_Thailand.jpg/1280px-Koh_Yao_Noi%2C_Palm_on_the_beach%2C_Phang_Nga_Bay%2C_Thailand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Koh_Yao_Noi,_Palm_on_the_beach,_Phang_Nga_Bay,_Thailand.jpg", "credit": "Vyacheslav Argenberg · CC BY 4.0"}, {"day": "Day 3 · Snorkel Stop", "title": "Koh Pak Bia & Lao Lading (#14)", "note": "Snorkeling + low-tide sandy spit framed by dramatic limestone arches.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Koh_Lao_Lading_isalnd.jpg/1280px-Koh_Lao_Lading_isalnd.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Koh_Lao_Lading_isalnd.jpg", "credit": "Maksym Kozlenko · CC BY-SA 4.0"}, {"day": "Day 3 · Lagoon Stop", "title": "Koh Hong, Krabi (#16)", "note": "Big hong + snorkeling — emerald inner lagoon (enter >2 m tide) and white-sand bay.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Ko_Hong_island_beach.jpg/1280px-Ko_Hong_island_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Ko_Hong_island_beach.jpg", "credit": "Maksym Kozlenko · CC BY-SA 4.0"}, {"day": "Day 3 · Pass / Option", "title": "Sheraton Krabi / Koh Kwang (#17)", "note": "Palm-lined beach, local Thai restaurants, and snorkeling at Koh Daeng & Koh Samet.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Beach_at_Koh_Kwang_%284464119684%29.jpg/1280px-Beach_at_Koh_Kwang_%284464119684%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Beach_at_Koh_Kwang_(4464119684).jpg", "credit": "Caitriana Nicholson from 北京 ~ Beijing, 中国 ~ China · CC BY-SA 2.0"}, {"day": "Day 3 · Night 3", "title": "Railay West & Phra Nang (#2)", "note": "\"Spectacular\" — towering limestone cliffs, turquoise bay, and beach restaurants.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Phra_Nang_beach_28.jpg/1280px-Phra_Nang_beach_28.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Phra_Nang_beach_28.jpg", "credit": "kallerna · CC BY-SA 3.0"}, {"day": "Day 4 · MUST DO", "title": "Koh Poda & Tup Sandbar (#3–4)", "note": "MUST DO · Low-tide white sandbar linking the islands with crystal turquoise water.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Long-tail_boats%2C_Tup_Island%2C_Krabi_Province_1.jpg/1280px-Long-tail_boats%2C_Tup_Island%2C_Krabi_Province_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Long-tail_boats,_Tup_Island,_Krabi_Province_1.jpg", "credit": "Maksym Kozlenko · CC BY-SA 4.0"}, {"day": "Day 4 · MUST DO", "title": "Chicken Island / Ko Dam Khwan (#5)", "note": "Iconic Chicken Head karst rock, great snorkeling, and tiny quiet NE-season cove nearby.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/2016_Prowincja_Krabi%2C_Ko_Po_Da_Nok_%2801%29.jpg/1280px-2016_Prowincja_Krabi%2C_Ko_Po_Da_Nok_%2801%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:2016_Prowincja_Krabi,_Ko_Po_Da_Nok_(01).jpg", "credit": "Marcin Konsek · CC BY-SA 4.0"}, {"day": "Day 4 · Lunch & Snorkel", "title": "Koh Mai Phai / Bamboo Island (#6)", "note": "Snorkeling + daytime restaurant on powdery white sand (NOT overnight).", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Bamboo_Island_P1120579.JPG/1280px-Bamboo_Island_P1120579.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Bamboo_Island_P1120579.JPG", "credit": "Deror Avi · CC BY-SA 3.0"}, {"day": "Day 4 · Night 4 ★", "title": "Phi Phi Don — Lanah Bay & NE Beach (#8/#7)", "note": "Starred NE-season anchorage — anchor in Lanah Bay and walk across to Zeavola for dinner & spa.", "img": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Ko_Phi_Phi_Don_in_early_2025_02.jpg/1280px-Ko_Phi_Phi_Don_in_early_2025_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail", "link": "https://commons.wikimedia.org/wiki/File:Ko_Phi_Phi_Don_in_early_2025_02.jpg", "credit": "Renek78 · CC0"}];
+let idx = 0, timer = null, tx = null;
+const photo = document.getElementById('photo');
+const dotsEl = document.getElementById('dots');
+SLIDES.forEach((_, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot'; b.ariaLabel = 'Slide ' + (i+1);
+  b.onclick = () => show(i);
+  dotsEl.appendChild(b);
+});
+function show(n) {
+  idx = (n + SLIDES.length) % SLIDES.length;
+  const s = SLIDES[idx];
+  photo.style.opacity = '0.25';
+  photo.onload = () => photo.style.opacity = '1';
+  photo.src = s.img; photo.alt = s.title;
+  document.getElementById('badge').textContent = s.day;
+  document.getElementById('count').textContent = `${idx+1} / ${SLIDES.length}`;
+  document.getElementById('title').textContent = s.title;
+  document.getElementById('note').textContent = s.note;
+  document.getElementById('credit').innerHTML = `Real photo: <a href="${s.link}" target="_blank" rel="noopener">${s.credit}</a>`;
+  dotsEl.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on', i===idx));
+  // preload next
+  new Image().src = SLIDES[(idx+1)%SLIDES.length].img;
+}
+document.getElementById('prev').onclick = () => show(idx - 1);
+document.getElementById('next').onclick = () => show(idx + 1);
+const playBtn = document.getElementById('play');
+playBtn.onclick = () => {
+  if (timer) { clearInterval(timer); timer = null; playBtn.textContent = '▶ Auto'; playBtn.classList.remove('on'); }
+  else { timer = setInterval(() => show(idx + 1), 4500); playBtn.textContent = '⏸ Pause'; playBtn.classList.add('on'); }
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') show(idx + 1);
+  if (e.key === 'ArrowLeft') show(idx - 1);
+});
+const stage = document.getElementById('stage');
+stage.addEventListener('touchstart', e => tx = e.touches[0].clientX, {passive:true});
+stage.addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1));
+});
+show(0);
+</script>
+</body>
+</html>
